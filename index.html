@@ -65,66 +65,7 @@
                 <div class="products-carousel-container">
                     <div class="products-grid-wrapper">
                         <div class="products-grid">
-                            <div class="product-card">
-                                <div class="product-image-container">
-                                    <img src="images/vffs-machine.webp" alt="Vertical Form Fill Seal (VFFS) Machine" class="product-image">
-                                </div>
-                                <div class="product-info">
-                                    <h3 class="product-name">VFFS Machines <i class="fas fa-box-open product-badge"></i></h3>
-                                    <p class="product-description">High-speed, precision weighing – perfect for powders, granules & liquids.</p>
-                                    <a href="#" class="btn btn-tertiary">Learn More</a>
-                                </div>
-                            </div>
-                            <div class="product-card">
-                                <div class="product-image-container">
-                                    <img src="images/auger-filler.webp" alt="Auger Filling Machine" class="product-image">
-                                </div>
-                                <div class="product-info">
-                                    <h3 class="product-name">Auger Fillers <i class="fas fa-seedling product-badge"></i></h3>
-                                    <p class="product-description">Specialized for accurate and dust-free filling of powders and fine granular products.</p>
-                                    <a href="#" class="btn btn-tertiary">Learn More</a>
-                                </div>
-                            </div>
-                            <div class="product-card">
-                                <div class="product-image-container">
-                                    <img src="images/liquid-filler.webp" alt="Liquid Filling Machine" class="product-image">
-                                </div>
-                                <div class="product-info">
-                                    <h3 class="product-name">Liquid Fillers <i class="fas fa-tint product-badge"></i></h3>
-                                    <p class="product-description">Designed for efficient and precise filling of a wide range of liquids, from thin oils to viscous sauces.</p>
-                                    <a href="#" class="btn btn-tertiary">Learn More</a>
-                                </div>
-                            </div>
-                            <div class="product-card">
-                                <div class="product-image-container">
-                                    <img src="images/check-weigher.webp" alt="Check Weigher Machine" class="product-image">
-                                </div>
-                                <div class="product-info">
-                                    <h3 class="product-name">Check Weigher <i class="fas fa-balance-scale product-badge"></i></h3>
-                                    <p class="product-description">Ensures product weight accuracy and rejects non-conforming items for quality control.</p>
-                                    <a href="#" class="btn btn-tertiary">Learn More</a>
-                                </div>
-                            </div>
-                            <div class="product-card">
-                                <div class="product-image-container">
-                                    <img src="images/cup-filler.webp" alt="Cup Filler Machine" class="product-image">
-                                </div>
-                                <div class="product-info">
-                                    <h3 class="product-name">Cup Fillers <i class="fas fa-utensils product-badge"></i></h3>
-                                    <p class="product-description">Ideal for filling granular products into cups or containers, perfect for snacks and dry fruits.</p>
-                                    <a href="#" class="btn btn-tertiary">Learn More</a>
-                                </div>
-                            </div>
-                            <div class="product-card">
-                                <div class="product-image-container">
-                                    <img src="images/sachet-packer.webp" alt="Sachet Packing Machine" class="product-image">
-                                </div>
-                                <div class="product-info">
-                                    <h3 class="product-name">Sachet Packers <i class="fas fa-cookie-bite product-badge"></i></h3>
-                                    <p class="product-description">High-speed machine for packaging products in small sachets or pouches.</p>
-                                    <a href="#" class="btn btn-tertiary">Learn More</a>
-                                </div>
-                            </div>
+                            <p class="loading-message text-center">Loading products...</p>
                         </div>
                     </div>
                     <button class="nav-arrow prev-arrow"><i class="fas fa-chevron-left"></i></button>
@@ -137,18 +78,8 @@
             <div class="container testimonial-carousel-container">
                 <h2 class="section-title text-center">What Our Clients Say</h2>
                 <div class="testimonial-carousel">
-                    <div class="testimonial-slide active-slide">
-                        <p class="testimonial-quote">Fillrite's VFFS machine increased our production output by 30% with zero downtime. Their support is exceptional.</p>
-                        <span class="testimonial-author">— Rahul Sharma, Production Head, SpiceCo Foods</span>
                     </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-quote">We've been using Fillrite's liquid fillers for years.<br> The machines are reliable and the after-sales service is prompt and professional.</p>
-                        <span class="testimonial-author">— Priya Singh, Operations Manager, PureVita Organics</span>
-                    </div>
-                </div>
                 <div class="testimonial-dots">
-                    <span class="dot active"></span>
-                    <span class="dot"></span>
                 </div>
             </div>
         </section>
@@ -168,7 +99,7 @@
                     </div>
                 </div>
                 <div class="contact-form-wrapper">
-                    <form id="contactForm" action="https://formspree.io/f/your-form-id-here" method="POST">
+                    <form id="contactForm" action="http://localhost:3000/api/contact" method="POST">
                         <div class="form-group">
                             <label for="name">Name*</label>
                             <input type="text" id="name" name="name" required placeholder="Enter your name">
@@ -246,6 +177,7 @@
       ]
     }
     </script>
+     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

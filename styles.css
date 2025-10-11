@@ -129,7 +129,6 @@ h1, h2, h3 {
     height: auto;
     margin-right: 10px;
     margin-left: -20px;
-
 }
 
 .main-nav {
@@ -151,6 +150,17 @@ h1, h2, h3 {
 
 .nav-links a:hover {
     color: var(--color-accent);
+}
+
+/* 💡 NEW: Mobile Navigation Toggle Button Styling (Hidden on desktop) */
+.nav-toggle {
+    display: none; /* Hide by default */
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: var(--color-primary);
+    padding: 5px 10px;
 }
 
 /* Hero Section */
@@ -615,9 +625,36 @@ h1, h2, h3 {
 
 /* Responsive Design */
 @media (max-width: 992px) {
-    .nav-links {
-        gap: 15px;
+    /* Hide the desktop navigation menu and show the toggle button */
+    .main-nav {
+        display: none;
+        /* When active (e.g., .main-nav.active), set display: block, position: absolute, etc. */
     }
+    
+    .nav-toggle {
+        display: block; /* Show the hamburger icon */
+    }
+
+    .nav-links {
+        flex-direction: column; /* Stack links vertically */
+        align-items: center; /* Center links in the mobile menu */
+        gap: 20px;
+        padding: 20px;
+        background-color: var(--color-text-white);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* 💡 NEW: Mobile Menu Display when opened */
+    .main-nav.open {
+        display: block;
+        position: absolute;
+        top: 80px; /* Below the header */
+        right: 20px;
+        width: 200px; /* Fixed width for the dropdown menu */
+        border-radius: 8px;
+        z-index: 990;
+    }
+
 
     .about-container, .contact-container {
         flex-direction: column;
@@ -643,14 +680,14 @@ h1, h2, h3 {
     .site-header {
         padding: 10px 0;
     }
-
-    .company-name {
-        font-size: 1.2rem;
+    
+    .logo {
+        width: 200px;
     }
 
     .nav-links {
-        font-size: 0.9rem;
-        gap: 10px;
+        font-size: 1rem;
+        gap: 15px;
     }
 
     .hero-headline {
@@ -671,13 +708,14 @@ h1, h2, h3 {
     }
 
     .products-grid {
-        flex-wrap: wrap;
+        /* This media query overwrites the 992px one to ensure 100% width on smaller phones */
+        flex-wrap: wrap; 
         justify-content: center;
         width: 100%;
     }
 
     .product-card {
-        width: 100%;
+        width: 100%; /* Full width on small phones */
     }
 
     .contact-container {

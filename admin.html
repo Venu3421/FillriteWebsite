@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Fillrite Solutions</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* 💡 FIX: Flexbox on the body forces the footer to the bottom. */
+        body {
+            min-height: 100vh; /* Ensure body takes full viewport height */
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Admin Styles */
+        .admin-container { 
+            padding-top: 100px; 
+            flex-grow: 1; /* 💡 NEW: Allows dashboard content to expand and push footer down */
+        }
+        .admin-table-wrapper { overflow-x: auto; margin-top: 20px; margin-bottom: 50px; background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+        .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 12px 15px; text-align: left; }
+        .admin-table th { background-color: var(--color-primary); color: white; font-family: 'Roboto Condensed', sans-serif; text-transform: uppercase; }
+        .admin-table tr:nth-child(even) { background-color: var(--color-background-light); }
+        .admin-table tr.new-lead-highlight { background-color: var(--color-accent); animation: highlight 3s ease-in-out; }
+        @keyframes highlight { 0% { background-color: var(--color-accent); } 100% { background-color: inherit; } }
+        .btn-toggle { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: opacity 0.3s; }
+        .btn-toggle.approved { background-color: var(--color-success); color: white; }
+        .btn-toggle.unapproved { background-color: var(--color-error); color: white; }
+
+        /* Login Form Container and Styling */
+        #adminLoginFormContainer { 
+            flex-grow: 1; /* 💡 NEW: Allows login form to expand and push footer down */
+            display: none; 
+            text-align: center; 
+            padding: 100px 20px; 
+            display: flex; /* Centers the login card */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-card {
+            background-color: var(--color-text-white);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-card h1 { margin-bottom: 25px; color: var(--color-primary); }
+        .login-card input { padding: 12px; margin: 10px 0; width: 100%; border: 1px solid #ccc; border-radius: 5px; }
+        .login-card button { width: 100%; padding: 12px 25px; cursor: pointer; font-weight: bold; }
+        #loginMessage { margin-top: 10px; color: var(--color-error); font-weight: bold; }
+
+        /* 💡 Footer Styles for Sticking */
+        .site-footer {
+            /* No need for position:fixed; flexbox handles it */
+            width: 100%;
+            padding: 20px 0;
+            margin-top: auto; /* 💡 CRITICAL: Pushes footer to the bottom */
+            text-align: center;
+            background-color: var(--color-primary); 
+            color: var(--color-text-white);
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header" style="position: relative; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);">
+        <div class="container nav-container">
+            <a href="#home" class="logo-link">
+                <img src="images/logo.png" alt="Fillrite Packaging Solutions Logo" class="logo">
+            </a>
+            <h2 style="color: var(--color-primary);">Admin Dashboard</h2>
+        </div>
+    </header>
+
+    <div id="adminLoginFormContainer">
+        <div class="login-card">
+            <h1>Admin Login</h1>
+            <form id="adminLoginForm">
+                <input type="password" name="password" placeholder="Enter admin password" required />
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <div id="loginMessage"></div>
+        </div>
+    </div>
+
+    <main class="admin-container container" id="adminDashboard" style="display: none;">
+        <h1 class="section-title text-center">Contact Leads (Real-Time)</h1>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Company</th>
+                        <th>Phone</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody id="contactLeadsBody">
+                    <tr><td colspan="7" class="text-center">Loading contact leads...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h1 class="section-title text-center" style="margin-top: 60px;">Testimonial Management</h1>
+        <div class="admin-table-wrapper" style="margin-bottom: 40px; padding: 30px;">
+            <h3 style="color: var(--color-primary); margin-bottom: 20px;">Add New Testimonial</h3>
+            <form id="addTestimonialForm">
+                <div class="form-group">
+                    <label for="newQuote">Quote*</label>
+                    <textarea id="newQuote" name="quote" rows="3" required placeholder="Enter the client quote"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="newAuthor">Author & Title*</label>
+                    <input type="text" id="newAuthor" name="author" required placeholder="e.g., Jane Doe, Operations Manager">
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Submit for Approval</button>
+            </form>
+        </div>
+
+        <h3 class="section-title text-center">Pending and Approved Testimonials</h3>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th style="width: 50%;">Quote</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="testimonialManagementBody">
+                    <tr><td colspan="5" class="text-center">Loading testimonials...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="toast-message" class="toast-message"></div>
+
+    <footer class="site-footer">
+        <div class="container footer-container">
+            <p>© 2025 Fillrite Admin Panel. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="admin-script.js"></script>
+
+    <script>
+        // CRITICAL: initializeDashboard is now defined globally in admin-script.js
+        // We only need the DOM logic here.
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginFormContainer = document.getElementById('adminLoginFormContainer');
+            const loginForm = document.getElementById('adminLoginForm');
+            const loginMessage = document.getElementById('loginMessage');
+            const dashboard = document.getElementById('adminDashboard');
+
+            // 1. Initial State Check (onload)
+            // If the cookie is present, show the dashboard and trigger data load.
+            if (document.cookie.includes('isAdmin=true')) {
+                loginFormContainer.style.display = 'none';
+                dashboard.style.display = 'block'; // Corrected display style
+                // CRITICAL: Call the global function to load data
+                if (typeof initializeDashboard === 'function') initializeDashboard();
+            } else {
+                // Not authenticated, show login form
+                loginFormContainer.style.display = 'flex';
+                dashboard.style.display = 'none';
+            }
+
+            // 2. Handle Login Submission
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(loginForm);
+                    const password = formData.get('password');
+
+                    try {
+                        const response = await fetch('/admin/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ password }),
+                            credentials: 'include' // Must be included to send the cookie back
+                        });
+                        const result = await response.json();
+
+                        if (result.success) {
+                            // Success: Show dashboard and initialize data loading
+                            loginFormContainer.style.display = 'none';
+                            dashboard.style.display = 'block';
+                            if (typeof initializeDashboard === 'function') initializeDashboard();
+                        } else {
+                            loginMessage.textContent = 'Invalid password. Try again.';
+                        }
+                    } catch (err) {
+                        console.error('Login error:', err);
+                        loginMessage.textContent = 'Error logging in. Check server.';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

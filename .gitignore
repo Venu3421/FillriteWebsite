@@ -1,0 +1,20 @@
+# Dependency Directories
+node_modules/
+
+# Environment Variables (CRITICAL for security)
+.env
+
+# Database Files (Local)
+*.sqlite
+*.db
+
+# Log Files
+*.log
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Build/Dist folders (if you add build tools later)
+dist/
+build/

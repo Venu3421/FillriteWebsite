@@ -1,11 +1,68 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     // ===============================
-    // Product Carousel Logic
+    // Shared Toast Message Function
+    // ===============================
+    const toast = document.getElementById('toast-message');
+
+    function showToast(message, type) {
+        toast.textContent = message;
+        toast.className = `toast-message show ${type}`;
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 5000);
+    }
+
+    // ===============================
+    // DYNAMIC PRODUCT LOADING & CAROUSEL
     // ===============================
     const carouselGrid = document.querySelector('.products-grid');
     const prevArrow = document.querySelector('.prev-arrow');
     const nextArrow = document.querySelector('.next-arrow');
+
+    // Helper function to dynamically generate HTML for one product card
+    function createProductCardHTML(product) {
+        // FIXED: Using snake_case (image_url, badge_icon) to match PostgreSQL column names
+        return `
+            <div class="product-card" data-product-id="${product.id}">
+                <div class="product-image-container">
+                    <img src="${product.image_url}" alt="${product.name}" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">
+                        ${product.name} 
+                        <i class="${product.badge_icon} product-badge"></i>
+                    </h3>
+                    <p class="product-description">${product.description}</p>
+                    <a href="/products/${product.id}" class="btn btn-tertiary">Learn More</a>
+                </div>
+            </div>
+        `;
+    }
+
+    async function loadProducts() {
+        const loadingMessage = carouselGrid.querySelector('.loading-message');
+        if (loadingMessage) loadingMessage.textContent = 'Loading products...';
+
+        try {
+            const response = await fetch('http://localhost:3000/api/products'); 
+            if (!response.ok) throw new Error('Failed to fetch products');
+
+            const products = await response.json(); 
+            carouselGrid.innerHTML = ''; // Clear loading state
+
+            products.forEach(product => {
+                carouselGrid.insertAdjacentHTML('beforeend', createProductCardHTML(product));
+            });
+
+            initCarousel();
+
+        } catch (error) {
+            console.log("Error loading products:", error);
+            carouselGrid.innerHTML = '<p class="text-center" style="padding: 50px; color: var(--color-error);">Error: Could not load products. Please check the server connection and database paths.</p>';
+        }
+    }
+
 
     function initCarousel() {
         if (!carouselGrid || !prevArrow || !nextArrow) return;
@@ -15,18 +72,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const cardGap = 30;    // Match CSS
 
         function updateCarousel() {
-            const containerWidth = document.querySelector('.products-carousel-container').offsetWidth;
-            const cardsPerView = Math.floor((containerWidth - 100) / (cardWidth + cardGap)); // Account for padding
+            if (carouselGrid.children.length === 0 || carouselGrid.children[0].classList.contains('text-center')) return;
 
-            // If small screen, disable carousel (use wrapping)
+            const containerWidth = document.querySelector('.products-carousel-container').offsetWidth;
+            const cardsPerView = Math.floor((containerWidth - 100) / (cardWidth + cardGap)); 
+
             if (window.innerWidth <= 992) {
-                carouselGrid.style.transform = 'none'; // Reset
+                carouselGrid.style.transform = 'none'; 
                 prevArrow.style.display = 'none';
                 nextArrow.style.display = 'none';
                 return;
             }
 
-            // Desktop: enable arrows
             prevArrow.style.display = 'flex';
             nextArrow.style.display = 'flex';
 
@@ -43,53 +100,99 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentIndex = currentIndex > 0 ? currentIndex - 1 : maxIndex;
                 carouselGrid.style.transform = `translateX(-${currentIndex * (cardWidth + cardGap)}px)`;
             };
+            
+            carouselGrid.style.transform = `translateX(-${currentIndex * (cardWidth + cardGap)}px)`;
         }
 
-        // Run on load + resize
         updateCarousel();
         window.addEventListener('resize', updateCarousel);
     }
-
-    initCarousel();
-
+    
     // ===============================
-    // Testimonial Carousel Logic
+    // DYNAMIC TESTIMONIAL CAROUSEL
     // ===============================
-    const carousel = document.querySelector('.testimonial-carousel');
-    const slides = document.querySelectorAll('.testimonial-slide');
-    const dots = document.querySelectorAll('.testimonial-dots .dot');
-    let currentSlide = 0;
-
-    function showSlide(index) {
-        carousel.style.transform = `translateX(-${index * 100}%)`;
-        dots.forEach((dot, i) => {
-            dot.classList.toggle('active', i === index);
-        });
+    
+    function createTestimonialSlideHTML(testimonial) {
+        return `
+            <div class="testimonial-slide">
+                <p class="testimonial-quote">${testimonial.quote}</p>
+                <span class="testimonial-author">— ${testimonial.author}</span>
+            </div>
+        `;
     }
 
-    function nextSlide() {
-        currentSlide = (currentSlide + 1) % slides.length;
-        showSlide(currentSlide);
+    async function loadTestimonials() {
+        const carouselContainer = document.querySelector('.testimonial-carousel');
+        const dotsContainer = document.querySelector('.testimonial-dots');
+        
+        carouselContainer.innerHTML = '<p class="text-center" style="padding: 30px;">Loading testimonials...</p>';
+
+        try {
+            const response = await fetch('http://localhost:3000/api/testimonials'); 
+            if (!response.ok) throw new Error('Failed to fetch testimonials');
+
+            const testimonials = await response.json(); 
+            carouselContainer.innerHTML = ''; 
+            dotsContainer.innerHTML = ''; 
+
+            if (testimonials.length === 0) {
+                 carouselContainer.innerHTML = '<p class="text-center" style="padding: 30px;">No testimonials available.</p>';
+                 return;
+            }
+            
+            testimonials.forEach((testimonial, index) => {
+                carouselContainer.insertAdjacentHTML('beforeend', createTestimonialSlideHTML(testimonial));
+                dotsContainer.insertAdjacentHTML('beforeend', `<span class="dot ${index === 0 ? 'active' : ''}"></span>`);
+            });
+
+            initTestimonialCarousel();
+
+        } catch (error) {
+            console.log("Error loading testimonials:", error);
+            carouselContainer.innerHTML = '<p class="text-center" style="padding: 30px; color: var(--color-error);">Failed to load reviews.</p>';
+        }
     }
     
-    // Manual navigation for dots
-    dots.forEach((dot, index) => {
-        dot.addEventListener('click', () => {
-            currentSlide = index;
-            showSlide(currentSlide);
-            resetInterval();
-        });
-    });
+    function initTestimonialCarousel() {
+        const carousel = document.querySelector('.testimonial-carousel');
+        const slides = document.querySelectorAll('.testimonial-slide');
+        const dots = document.querySelectorAll('.testimonial-dots .dot');
+        let currentSlide = 0;
+        
+        if (slides.length === 0) return;
 
-    // Auto-advance carousel every 5 seconds
-    let carouselInterval = setInterval(nextSlide, 5000);
-    function resetInterval() {
-        clearInterval(carouselInterval);
-        carouselInterval = setInterval(nextSlide, 5000);
+        function showSlide(index) {
+            carousel.style.transform = `translateX(-${index * 100}%)`;
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+        
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                currentSlide = index;
+                showSlide(currentSlide);
+                resetInterval();
+            });
+        });
+
+        let carouselInterval = setInterval(nextSlide, 5000);
+        function resetInterval() {
+            clearInterval(carouselInterval);
+            carouselInterval = setInterval(nextSlide, 5000);
+        }
+        
+        showSlide(0); 
     }
 
+
     // ===============================
-    // Smooth scrolling for navigation links
+    // Smooth scrolling & Back to Top
     // ===============================
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
@@ -105,19 +208,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const backToTopBtn = document.getElementById('back-to-top');
+
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+            backToTopBtn.classList.add('show');
+        } else {
+            backToTopBtn.classList.remove('show');
+        }
+    });
+
+    backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+
     // ===============================
     // Handle Contact Form Submission
     // ===============================
     const form = document.getElementById('contactForm');
-    const toast = document.getElementById('toast-message');
-
-    function showToast(message, type) {
-        toast.textContent = message;
-        toast.className = `toast-message show ${type}`;
-        setTimeout(() => {
-            toast.classList.remove('show');
-        }, 5000);
-    }
 
     if (form) {
         form.addEventListener('submit', async (e) => {
@@ -131,6 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const json = JSON.stringify(object);
 
             try {
+                // Note: action is set to http://localhost:3000/api/contact in index.html
                 const response = await fetch(form.action, {
                     method: form.method,
                     headers: {
@@ -144,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     showToast('Thank you! Your message has been sent.', 'success');
                     form.reset();
                 } else {
-                    const data = await response.json();
+                    const data = await response.json(); 
                     if (Object.hasOwn(data, 'errors')) {
                         showToast('Error: ' + data.errors.map(error => error.message).join(', '), 'error');
                     } else {
@@ -162,23 +275,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ===============================
-    // Back to Top Button Logic
+    // REAL-TIME NOTIFICATION SETUP (For Admin/Testing)
     // ===============================
-    const backToTopBtn = document.getElementById('back-to-top');
-    const footer = document.querySelector('.site-footer');
+    
+    // Connect to the Socket.IO server
+    const socket = io();
 
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 300) {
-            backToTopBtn.classList.add('show');
-        } else {
-            backToTopBtn.classList.remove('show');
-        }
+    socket.on('connect', () => {
+        console.log('Real-Time Socket Connected.');
+    });
+    
+    // Listen for the 'newContact' event from the server
+    socket.on('newContact', (data) => {
+        // This is the real-time push notification!
+        const notificationMessage = `*** NEW LEAD ***\nName: ${data.name}\nEmail: ${data.email}\nID: ${data.id}`;
+        
+        // Use the browser console to display the notification for the admin/tester
+        console.log(`%c${notificationMessage}`, 'color: #D9B310; background: #0B3C5D; padding: 10px; border-radius: 5px;');
+        
+        // Show a temporary toast on the current page for testing visibility
+        showToast(`New Lead: ${data.name} submitted a form! (Check console)`, 'success');
     });
 
-    backToTopBtn.addEventListener('click', () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
+    // 💡 NEW: Listen for dynamic testimonial updates (approve/unapprove/delete)
+    socket.on('testimonialsUpdated', (data) => {
+        console.log(`%cTestimonials updated! Status of ID ${data.id} changed. Reloading reviews.`, 'color: #D9B310; background: #0B3C5D; padding: 10px; border-radius: 5px;');
+        
+        showToast('Reviews have been updated!', 'success');
+        
+        // CRITICAL: Call the function that reloads the testimonials from the API.
+        loadTestimonials(); 
     });
+
+
+    socket.on('disconnect', () => {
+        console.log('Real-Time Socket Disconnected.');
+    });
+    
+
+    // KICK OFF DYNAMIC LOADING
+    loadProducts();
+    loadTestimonials();
 });
