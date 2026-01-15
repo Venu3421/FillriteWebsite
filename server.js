@@ -14,7 +14,7 @@ const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
         origin: '*',   // or your frontend origin
-        methods: ['GET','POST']
+        methods: ['GET', 'POST']
     }
 });
 
@@ -120,7 +120,7 @@ app.get('/api/testimonials', async (req, res) => {
 app.get('/api/products', async (req, res) => {
     try {
         const result = await pool.query(
-            'SELECT id, name, description, image_url, badge_icon FROM products ORDER BY id'
+            'SELECT id, name, description, image_url, badge_icon, learn_more_url FROM products ORDER BY id'
         );
         res.json(result.rows);
     } catch (err) {
@@ -175,7 +175,7 @@ app.put('/api/admin/testimonials/:id', async (req, res) => {
         if (result.rowCount === 0) {
             return res.status(404).json({ error: 'Testimonial not found.' });
         }
-        
+
         // 💡 CRITICAL FIX: Emit a socket event to notify the public site of the change
         io.emit('testimonialsUpdated', { id: parseInt(id), approved: approved });
 
@@ -203,7 +203,7 @@ app.delete('/api/admin/testimonials/:id', async (req, res) => {
         }
 
         // Emit socket events for both admin panel and public site
-        io.emit('testimonialDeleted', { id: parseInt(id) }); 
+        io.emit('testimonialDeleted', { id: parseInt(id) });
         io.emit('testimonialsUpdated', { id: parseInt(id), approved: false }); // Public site should remove or reload
 
         res.json({
@@ -268,6 +268,112 @@ app.post('/api/contact', async (req, res) => {
     } catch (err) {
         console.error('Error saving contact submission:', err);
         res.status(500).json({ error: 'Oops! Something went wrong on the server.' });
+    }
+});
+
+// ==================================================
+// 🤖 AI CHATBOT KNOWLEDGE BASE (Broadened)
+// ==================================================
+const companyKnowledge = {
+    // Machine Details
+    "vffs machines": "Vertical Form Fill Seal (VFFS) machines are the workhorses of the packaging industry. They take a flat roll of film, form it into a tube, fill it with product (like snacks, liquids, or powders), and seal it—all in one vertical flow! They are essential for high-speed, airtight packaging that preserves freshness.",
+    "auger fillers": "Auger fillers use a precision screw mechanism to dispense exact volumes of dry powders or granules. If you're packaging spices, flour, or talcum powder, this is your go-to machine. It's designed to minimize dust and ensure 99.9% weight accuracy.",
+    "liquid fillers": "Fillrite Liquid Fillers are engineered for everything from water-thin oils to thick, viscous sauces. We use gravity or piston-driven systems depending on your product's viscosity. They feature anti-drip nozzles to keep your production line clean and efficient.",
+    "check weigher": "The Check Weigher is the 'policeman' of your line. It automatically weighs every package in motion and rejects any that are under or over-weight. This ensures 100% compliance with industry regulations and prevents product giveaway.",
+    "cup fillers": "Cup fillers are ideal for granular products like dry fruits, snacks, or pulses. They use adjustable volumetric cups to ensure consistent serving sizes. They are rugged, easy to clean, and perfect for the food industry.",
+    "sachet packers": "Sachet packers create those small, single-use pouches you see for shampoo, sugar, or condiments. Our machines can produce high-speed 3-side or stick-pack sachets, giving you great portability and brand visibility.",
+
+    // Company Info
+    "about": "Fillrite Packaging Solutions has over 17 years of excellence in the packaging machinery industry. Based in Hyderabad, India, our mission is to provide robust, innovative, and cost-effective solutions that empower our clients' production lines.",
+    "location": "Our physical office and factory are located at Plot No 20, Annapurna Colony, Boduppal, Hyderabad, Telangana, India. We provide pan-India sales and support.",
+    "address": "You can find us at: Plot No 20, Annapurna Colony, Boduppal, Hyderabad, Telangana, India.",
+    "contact": "You can reach our sales and support team directly at +91 6303642429 or email us at info@fillrite.com. We're here to help!",
+    "phone": "Our contact number is +91 6303642429.",
+    "email": "You can email us at info@fillrite.com for any inquiries.",
+    "hours": "We are open Monday through Saturday, from 9:00 AM to 6:00 PM.",
+    "expertise": "We specialize in customizable packaging solutions with 17+ years of industry expertise and dedicated pan-India support."
+};
+
+// ==================================================
+// 🤖 GEMINI AI INTEGRATION
+// ==================================================
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+
+// Memory storage for sessions (In-memory, cleared on restart)
+const chatSessions = {};
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const model = genAI.getGenerativeModel({
+    model: "gemini-2.5-flash",
+    systemInstruction: `You are the official Fillrite AI Assistant. Your goal is to help users with information about Fillrite Packaging Solutions, our machinery, and our company details.
+    
+    Here is your core knowledge base:
+    - MACHINES: ${JSON.stringify(companyKnowledge)}
+    - COMPANY HISTORY: 17+ years of excellence, based in Hyderabad, India. Focused on robust, innovative, and cost-effective packaging solutions.
+    - LOCATION/ADDRESS: Plot No 20, Annapurna Colony, Boduppal, Hyderabad, Telangana, India.
+    - CONTACT: Phone +91 6303642429, Email info@fillrite.com.
+    - OPERATING HOURS: Monday - Saturday, 9:00 AM - 6:00 PM.
+    - SERVICE: Pan-India sales and support.
+    
+    GUIDELINES:
+    1. Be professional, helpful, and concise.
+    2. If a user asks about a specific machine, provide technical details based on the knowledge base.
+    3. If you don't know something for sure, politely guide them to contact our sales team.
+    4. Keep responses friendly and focused on packaging machinery.`
+});
+
+app.post('/api/chat', async (req, res) => {
+    const { message, sessionId = 'default' } = req.body;
+    if (!message) return res.status(400).json({ error: 'Message is required' });
+
+    // Fallback logic if API key is missing
+    if (!process.env.GEMINI_API_KEY) {
+        console.warn("⚠️ GEMINI_API_KEY is missing. Falling back to keyword matching.");
+        const lowerMsg = message.toLowerCase();
+        let fallbackResponse = "I'm currently in basic mode. I know about our machines (VFFS, Auger, Liquid, Cup, Sachet, Checkweighers) and company details. What can I help you with?";
+
+        const keywords = [
+            { keys: ["vffs"], response: companyKnowledge["vffs machines"] },
+            { keys: ["auger"], response: companyKnowledge["auger fillers"] },
+            { keys: ["liquid"], response: companyKnowledge["liquid fillers"] },
+            { keys: ["check", "weight"], response: companyKnowledge["check weigher"] },
+            { keys: ["cup"], response: companyKnowledge["cup fillers"] },
+            { keys: ["sachet", "pouch", "stick"], response: companyKnowledge["sachet packers"] },
+            { keys: ["about", "company", "who are you", "history"], response: companyKnowledge["about"] },
+            { keys: ["address", "locate", "where", "place", "city"], response: companyKnowledge["location"] },
+            { keys: ["contact", "reach", "call", "email", "phone", "support"], response: companyKnowledge["contact"] },
+            { keys: ["hours", "time", "open", "when"], response: companyKnowledge["hours"] },
+            { keys: ["help", "expertise", "service"], response: companyKnowledge["expertise"] }
+        ];
+
+        for (const entry of keywords) {
+            if (entry.keys.some(k => lowerMsg.includes(k))) {
+                fallbackResponse = entry.response;
+                break;
+            }
+        }
+        return res.json({ reply: fallbackResponse });
+    }
+
+    try {
+        // Initialize or retrieve session
+        if (!chatSessions[sessionId]) {
+            chatSessions[sessionId] = model.startChat({
+                history: [],
+                generationConfig: { maxOutputTokens: 500 }
+            });
+        }
+
+        const chat = chatSessions[sessionId];
+        const result = await chat.sendMessage(message);
+        const response = await result.response;
+        const text = response.text();
+
+        res.json({ reply: text });
+
+    } catch (error) {
+        console.error("❌ Gemini API Error:", error);
+        res.status(500).json({ error: "I'm having trouble thinking right now. Please try again or contact support." });
     }
 });
 

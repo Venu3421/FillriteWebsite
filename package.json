@@ -19,6 +19,7 @@
   "homepage": "https://github.com/Venu3421/FillriteWebsite#readme",
   "description": "",
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "body-parser": "^2.2.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

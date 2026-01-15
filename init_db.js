@@ -12,12 +12,12 @@ const client = new Client({
 
 // Mock data (matches the structure required by script.js)
 const mockProducts = [
-    { name: 'VFFS Machines', description: 'High-speed, precision weighing – perfect for powders, granules & liquids.', image_url: 'images/vffs-machine.webp', badge_icon: 'fas fa-box-open' },
-    { name: 'Auger Fillers', description: 'Specialized for accurate and dust-free filling of powders and fine granular products.', image_url: 'images/auger-filler.webp', badge_icon: 'fas fa-seedling' },
-    { name: 'Liquid Fillers', description: 'Designed for efficient and precise filling of a wide range of liquids, from thin oils to viscous sauces.', image_url: 'images/liquid-filler.webp', badge_icon: 'fas fa-tint' },
-    { name: 'Check Weigher', description: 'Ensures product weight accuracy and rejects non-conforming items for quality control.', image_url: 'images/check-weigher.webp', badge_icon: 'fas fa-balance-scale' },
-    { name: 'Cup Fillers', description: 'Ideal for filling granular products into cups or containers, perfect for snacks and dry fruits.', image_url: 'images/cup-filler.webp', badge_icon: 'fas fa-utensils' },
-    { name: 'Sachet Packers', description: 'High-speed machine for packaging products in small sachets or pouches.', image_url: 'images/sachet-packer.webp', badge_icon: 'fas fa-cookie-bite' },
+    { name: 'VFFS Machines', description: 'High-speed, precision weighing – perfect for powders, granules & liquids.', image_url: 'images/vffs-machine.webp', badge_icon: 'fas fa-box-open', learn_more_url: 'https://spackmachine.com/vffs-vertical-form-fill-seal-machine-benefits/' },
+    { name: 'Auger Fillers', description: 'Specialized for accurate and dust-free filling of powders and fine granular products.', image_url: 'images/auger-filler.webp', badge_icon: 'fas fa-seedling', learn_more_url: 'https://spackmachine.com/auger-filler/' },
+    { name: 'Liquid Fillers', description: 'Designed for efficient and precise filling of a wide range of liquids, from thin oils to viscous sauces.', image_url: 'images/liquid-filler.webp', badge_icon: 'fas fa-tint', learn_more_url: 'https://www.kinsunpack.com/liquid-filling-machine-guide/' },
+    { name: 'Check Weigher', description: 'Ensures product weight accuracy and rejects non-conforming items for quality control.', image_url: 'images/check-weigher.webp', badge_icon: 'fas fa-balance-scale', learn_more_url: 'https://www.eaglescales.in/what-is-the-purpose-of-the-checkweigher-in-a-production-line/' },
+    { name: 'Cup Fillers', description: 'Ideal for filling granular products into cups or containers, perfect for snacks and dry fruits.', image_url: 'images/cup-filler.webp', badge_icon: 'fas fa-utensils', learn_more_url: 'https://www.hnunmachinery.com/cup-filling-and-sealing-machine-complete-guide/' },
+    { name: 'Sachet Packers', description: 'High-speed machine for packaging products in small sachets or pouches.', image_url: 'images/sachet-packer.webp', badge_icon: 'fas fa-cookie-bite', learn_more_url: 'https://www.senieer.com/sachet-packaging-machine/' },
 ];
 
 const mockTestimonials = [
@@ -37,7 +37,8 @@ async function initDB() {
                 name VARCHAR(100) NOT NULL,
                 description TEXT,
                 image_url VARCHAR(255),
-                badge_icon VARCHAR(50)
+                badge_icon VARCHAR(50),
+                learn_more_url VARCHAR(255)
             );
         `);
         console.log("Table 'products' created or already exists.");
@@ -52,7 +53,7 @@ async function initDB() {
             );
         `);
         console.log("Table 'testimonials' created or already exists.");
-        
+
         // 3. Create Contacts Table
         await client.query(`
             CREATE TABLE IF NOT EXISTS contacts (
@@ -72,15 +73,15 @@ async function initDB() {
         if (productCount == 0) {
             for (const p of mockProducts) {
                 await client.query(
-                    'INSERT INTO products (name, description, image_url, badge_icon) VALUES ($1, $2, $3, $4)',
-                    [p.name, p.description, p.image_url, p.badge_icon]
+                    'INSERT INTO products (name, description, image_url, badge_icon, learn_more_url) VALUES ($1, $2, $3, $4, $5)',
+                    [p.name, p.description, p.image_url, p.badge_icon, p.learn_more_url]
                 );
             }
             console.log('Mock products inserted.');
         } else {
             console.log('Products table already populated. Skipping insert.');
         }
-        
+
         const testimonialCount = (await client.query('SELECT COUNT(*) FROM testimonials')).rows[0].count;
         if (testimonialCount == 0) {
             for (const t of mockTestimonials) {

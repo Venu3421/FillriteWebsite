@@ -18,3 +18,5 @@ Thumbs.db
 # Build/Dist folders (if you add build tools later)
 dist/
 build/
+#db info
+Info.txt
